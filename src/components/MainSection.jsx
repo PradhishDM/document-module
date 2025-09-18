@@ -1,0 +1,164 @@
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogClose,
+  DialogFooter,
+} from "./ui/dialog";
+import { Label } from "./ui/label";
+import { Input } from "./ui/input";
+import { useState } from "react";
+import FileUpload from "./FileUpload";
+
+const MainSection = ({ applicants, selectedAppIndex }) => {
+  const [documentsMap, setDocumentsMap] = useState({});
+  const [docName, setDocName] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedDocIndex, setSelectedDocIndex] = useState(null);
+
+  const handleDocSave = () => {
+    setDocumentsMap((prev) => {
+      const currentDocs = prev[selectedAppIndex] || [];
+      return {
+        ...prev,
+        [selectedAppIndex]: [...currentDocs, { name: docName }],
+      };
+    });
+    setDocName("");
+    setDialogOpen(false);
+    setSelectedDocIndex((documentsMap[selectedAppIndex] || []).length);
+  };
+
+  const currentDocuments =
+    selectedAppIndex !== null ? documentsMap[selectedAppIndex] || [] : [];
+
+  return (
+    <div className="mx-2 flex gap-8 ">
+      {applicants.length > 0 && selectedAppIndex !== null && (
+        <>
+          <div className="rounded p-4">
+            {currentDocuments.length === 0 && (
+              <h6 className="text-gray-600 text-md w-48 mb-10">
+                No documents available
+              </h6>
+            )}
+
+            {currentDocuments.map((doc, index) => (
+              <div
+                key={index}
+                onClick={() => setSelectedDocIndex(index)}
+                className={`cursor-pointer p-4 mb-4 rounded text-center ${
+                  index === selectedDocIndex
+                    ? "bg-blue-500 text-white font-semibold"
+                    : "bg-gray-100 text-gray-800"
+                }`}
+              >
+                {doc.name}
+              </div>
+            ))}
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <div className="flex border p-3 pr-6 m-2 bg-blue-500 text-white text-lg font-bold rounded-lg hover:bg-blue-600 cursor-pointer">
+                  <div className="mx-2">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={1.5}
+                      stroke="currentColor"
+                      className="size-6 w-6 h-6 stroke-2"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 4.5v15m7.5-7.5h-15"
+                      />
+                    </svg>
+                  </div>
+                  <button className="text-base">Add</button>
+                </div>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-lg h-72 lg:w-2/3 bg-white">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-bold text-slate-700">
+                    Add Document
+                  </DialogTitle>
+                </DialogHeader>
+
+                <div className="mb-4 mt-4">
+                  <Label
+                    htmlFor="doc-name"
+                    className="text-left text-gray-500 text-md"
+                  >
+                    Document Name
+                  </Label>
+                  <Input
+                    id="doc-name"
+                    className="col-span-4 mt-2"
+                    value={docName}
+                    onChange={(e) => setDocName(e.target.value)}
+                  />
+                </div>
+
+                <DialogFooter className=" sm:justify-end">
+                  <div className="flex border justify-between p-2 px-6 h-12 bg-blue-500 text-white text-lg font-bold rounded-lg hover:bg-blue-600 cursor-pointer">
+                    <div className="flex mr-1 items-center">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth={1.5}
+                        stroke="currentColor"
+                        className="size-6 w-6 h-6 stroke-2"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="m4.5 12.75 6 6 9-13.5"
+                        />
+                      </svg>
+                    </div>
+                    <button onClick={handleDocSave}>Save</button>
+                  </div>
+                  <DialogClose asChild>
+                    <div className="flex border justify-between p-2 px-6 h-12 bg-gray-500 text-white text-lg font-bold rounded-lg hover:bg-gray-600 cursor-pointer">
+                      <div className="flex mr-1 items-center">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          strokeWidth={1.5}
+                          stroke="currentColor"
+                          className="size-6"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M6 18 18 6M6 6l12 12"
+                          />
+                        </svg>
+                      </div>
+                      <button type="button">Cancel</button>
+                    </div>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          <div className="flex w-full m-0">
+            {selectedDocIndex !== null ? (
+              <FileUpload />
+            ) : (
+              <div className="text-gray-500 italic"></div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default MainSection;
