@@ -184,6 +184,7 @@ export const Header = () => {
         <MainSection
           applicants={applicants}
           selectedAppIndex={selectedAppIndex}
+          setSelectedAppIndex={setSelectedAppIndex}
         />
       </div>
     </div>

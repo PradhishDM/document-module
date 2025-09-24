@@ -12,7 +12,7 @@ import { Input } from "./ui/input";
 import { useState } from "react";
 import FileUpload from "./FileUpload";
 
-const MainSection = ({ applicants, selectedAppIndex }) => {
+const MainSection = ({ applicants, selectedAppIndex, setSelectedAppIndex }) => {
   const [documentsMap, setDocumentsMap] = useState({});
   const [docName, setDocName] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -32,21 +32,58 @@ const MainSection = ({ applicants, selectedAppIndex }) => {
   };
 
   const handleNextDoc = () => {
-    setSelectedDocIndex((prev) => {
-      if (currentDocuments.length === 0) return null;
-      return prev === null || prev >= currentDocuments.length - 1
-        ? 0
-        : prev + 1;
-    });
+    if (applicants.length === 0) return;
+
+    if (selectedDocIndex === null) {
+      setSelectedDocIndex(0);
+      return;
+    }
+
+    if (selectedDocIndex < currentDocuments.length - 1) {
+      setSelectedDocIndex(selectedDocIndex + 1);
+    } else {
+      if (
+        selectedAppIndex !== null &&
+        selectedAppIndex < applicants.length - 1
+      ) {
+        setSelectedAppIndex(selectedAppIndex + 1);
+        setSelectedDocIndex(0);
+      } else {
+        setSelectedAppIndex(0);
+        setSelectedDocIndex(0);
+      }
+    }
   };
 
   const handleBackDoc = () => {
-    setSelectedDocIndex((prev) => {
-      if (currentDocuments.length === 0) return null;
-      return prev === null || prev <= 0
-        ? currentDocuments.length - 1
-        : prev - 1;
-    });
+    if (applicants.length === 0) return;
+
+    if (selectedDocIndex === null) {
+      setSelectedDocIndex(0);
+      return;
+    }
+
+    if (selectedDocIndex > 0) {
+      setSelectedDocIndex(selectedDocIndex - 1);
+    } else {
+      // Move to previous applicant if any
+      if (selectedAppIndex !== null && selectedAppIndex > 0) {
+        const prevApplicantIndex = selectedAppIndex - 1;
+        const prevApplicantDocs = documentsMap[prevApplicantIndex] || [];
+        setSelectedAppIndex(prevApplicantIndex);
+        setSelectedDocIndex(
+          prevApplicantDocs.length > 0 ? prevApplicantDocs.length - 1 : null
+        );
+      } else {
+        // Wrap to last applicant and last doc
+        const lastApplicantIndex = applicants.length - 1;
+        const lastApplicantDocs = documentsMap[lastApplicantIndex] || [];
+        setSelectedAppIndex(lastApplicantIndex);
+        setSelectedDocIndex(
+          lastApplicantDocs.length > 0 ? lastApplicantDocs.length - 1 : null
+        );
+      }
+    }
   };
 
   const currentDocuments =
